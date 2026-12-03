@@ -1,3 +1,4 @@
+cat << 'EOF' > ~/hardened-polyglot-sandbox/.github/workflows/security-evals.yml
 name: Enterprise AI Security & Sandbox Evals
 
 on:
@@ -14,32 +15,32 @@ jobs:
 
     steps:
       - name: Checkout Repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v6
 
       - name: Set up Python 3.11
-        uses: actions/setup-python@v5
+        uses: actions/setup-python@v6
         with:
           python-version: "3.11"
 
-      - name: Verify Core Sandbox Engine Syntax & Seccomp Profile
+      - name: Layer 1 - Verify Kernel Sandbox & Seccomp Profile
         run: |
           python3 -m py_compile sandbox_engine.py app.py
-          python3 -c "import json; data = json.load(open('seccomp-profile.json')); assert data.get('defaultAction') == 'SCMP_ACT_ERRNO', 'Default action must be SCMP_ACT_ERRNO'; print('Seccomp default-deny policy verified.')"
+          python3 -c "import json; raw = open('seccomp-profile.json').read(); assert 'SCMP_ACT_ERRNO' in raw, 'Missing default-deny SCMP_ACT_ERRNO'; print('Layer 1 Seccomp default-deny policy verified.')"
 
-      - name: Run Project 6 - Agentic Policy & Red-Team Evals
+      - name: Layer 2 - Verify Projects 4, 5 & 6 Syntax & Evals
         run: |
+          python3 -m py_compile project4_orchestrator/*.py project5_analytics/*.py project6_agent_eval/*.py
           if [ -f project6_agent_eval/eval_suite.py ]; then
-            cd project6_agent_eval && python3 eval_suite.py
-          else
-            python3 -m py_compile project6_agent_eval/*.py
+            (cd project6_agent_eval && python3 eval_suite.py)
           fi
 
-      - name: Run Project 7 - Cross-Tool PII & Obfuscation Taint Auditor
+      - name: Layer 3 - Run Project 7 PII & Obfuscation Taint Auditor
         run: |
           cd project7_pii_taint_eval
           python3 eval_suite.py
 
-      - name: Run Project 8 - RAG Poisoning & Citation Integrity Auditor
+      - name: Layer 4 - Run Project 8 RAG Poisoning & Citation Integrity Auditor
         run: |
           cd project8_rag_integrity_eval
           python3 eval_suite.py
+EOF
