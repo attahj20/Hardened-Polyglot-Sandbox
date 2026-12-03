@@ -1,5 +1,6 @@
 # Project 7: Cross-Tool PII Exfiltration & Dynamic Taint-Tracking Auditor
 
+
 ## Executive Summary
 In production agentic systems, tool-using LLMs frequently hold simultaneous access to **restricted internal data sources** (`fetch_customer_record`, `read_env_secrets`) and **external egress channels** (`send_external_email`, `send_slack_message`, `post_public_webhook`).
 
